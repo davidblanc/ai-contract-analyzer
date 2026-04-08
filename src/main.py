@@ -46,10 +46,14 @@ def run_pipeline(original_path: str, amendment_path: str) -> ContractChangeOutpu
                     input={"path": original_path},
                 ) as span_original:
                     t0 = time.time()
-                    original_text = parse_contract_image(original_path)
+                    original_result = parse_contract_image(original_path)
+                    original_text = original_result.text
                     span_original.update(
                         output={"text_preview": original_text[:300]},
-                        metadata={"latency_ms": round((time.time() - t0) * 1000)},
+                        metadata={
+                            "latency_ms": round((time.time() - t0) * 1000),
+                            "tokens": original_result.tokens,
+                        },
                     )
 
                 # --- Step 2: Parse amendment ---
@@ -58,10 +62,14 @@ def run_pipeline(original_path: str, amendment_path: str) -> ContractChangeOutpu
                     input={"path": amendment_path},
                 ) as span_amendment:
                     t0 = time.time()
-                    amendment_text = parse_contract_image(amendment_path)
+                    amendment_result = parse_contract_image(amendment_path)
+                    amendment_text = amendment_result.text
                     span_amendment.update(
                         output={"text_preview": amendment_text[:300]},
-                        metadata={"latency_ms": round((time.time() - t0) * 1000)},
+                        metadata={
+                            "latency_ms": round((time.time() - t0) * 1000),
+                            "tokens": amendment_result.tokens,
+                        },
                     )
 
                 # --- Step 3: Contextualization agent ---
@@ -88,6 +96,8 @@ def run_pipeline(original_path: str, amendment_path: str) -> ContractChangeOutpu
                     result: ContractChangeOutput = ExtractionAgent().run(
                         context_map, original_text, amendment_text
                     )
+                    # Explicit Pydantic validation — ensures output integrity before returning
+                    result = ContractChangeOutput.model_validate(result.model_dump())
                     span_ext.update(
                         output=result.model_dump(),
                         metadata={"latency_ms": round((time.time() - t0) * 1000)},

@@ -1,6 +1,7 @@
 import base64
 import openai
 from pathlib import Path
+from typing import NamedTuple
 
 VISION_PROMPT = """You are a precise legal document reader.
 Extract ALL text from this contract image faithfully, preserving:
@@ -14,18 +15,24 @@ Return ONLY the extracted text. Do not summarize or interpret."""
 SUPPORTED_FORMATS = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
 
 
-def parse_contract_image(image_path: str) -> str:
+class ParseResult(NamedTuple):
+    text: str
+    tokens: dict
+
+
+def parse_contract_image(image_path: str) -> ParseResult:
     """Parse a contract image and return extracted text using GPT-4o Vision.
 
     Args:
         image_path: Absolute or relative path to a JPEG or PNG image.
 
     Returns:
-        Extracted text content of the contract.
+        ParseResult with text (extracted contract text) and tokens (API usage dict).
 
     Raises:
         FileNotFoundError: If the image file does not exist.
         ValueError: If the file format is not JPEG or PNG.
+        RuntimeError: If the OpenAI API call fails (timeout, rate limit, or API error).
     """
     path = Path(image_path)
 
@@ -43,26 +50,41 @@ def parse_contract_image(image_path: str) -> str:
     with open(path, "rb") as f:
         image_b64 = base64.b64encode(f.read()).decode("utf-8")
 
-    client = openai.OpenAI()
-    response = client.chat.completions.create(
-        model="gpt-4o",
-        messages=[
-            {
-                "role": "user",
-                "content": [
-                    {
-                        "type": "image_url",
-                        "image_url": {
-                            "url": f"data:{mime_type};base64,{image_b64}"
+    try:
+        client = openai.OpenAI()
+        response = client.chat.completions.create(
+            model="gpt-4o",
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "image_url",
+                            "image_url": {
+                                "url": f"data:{mime_type};base64,{image_b64}"
+                            }
+                        },
+                        {
+                            "type": "text",
+                            "text": VISION_PROMPT
                         }
-                    },
-                    {
-                        "type": "text",
-                        "text": VISION_PROMPT
-                    }
-                ]
-            }
-        ],
-        max_tokens=4096
+                    ]
+                }
+            ],
+            max_tokens=4096
+        )
+    except openai.APITimeoutError as e:
+        raise RuntimeError(f"OpenAI API request timed out: {e}") from e
+    except openai.RateLimitError as e:
+        raise RuntimeError(f"OpenAI API rate limit exceeded: {e}") from e
+    except openai.APIError as e:
+        raise RuntimeError(f"OpenAI API error: {e}") from e
+
+    return ParseResult(
+        text=response.choices[0].message.content,
+        tokens={
+            "prompt_tokens": response.usage.prompt_tokens,
+            "completion_tokens": response.usage.completion_tokens,
+            "total_tokens": response.usage.total_tokens,
+        }
     )
-    return response.choices[0].message.content

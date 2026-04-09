@@ -14,29 +14,21 @@ El pipeline es secuencial: cada etapa alimenta a la siguiente. Langfuse instrume
 
 ```mermaid
 flowchart TD
-    A[("🖼️ Contrato Original\nJPEG / PNG")] --> C
-    B[("🖼️ Enmienda / Adenda\nJPEG / PNG")] --> D
+    A([🖼️ Contrato Original])
+    B([🖼️ Enmienda / Adenda])
+    C[📄 parse_contract_image - GPT-4o Vision]
+    D[📄 parse_contract_image - GPT-4o Vision]
+    E[🧠 ContextualizationAgent - Analista Legal Senior]
+    F[🔎 ExtractionAgent - Auditor Legal]
+    G[✅ ContractChangeOutput - Pydantic v2]
 
-    subgraph LANGFUSE ["  🔍  Langfuse — traza: contract-analysis  "]
-        direction TB
-        C["📄 parse_contract_image()\nGPT-4o Vision + base64\nspan: parse_original_contract\nlatencia · tokens"]
-        D["📄 parse_contract_image()\nGPT-4o Vision + base64\nspan: parse_amendment_contract\nlatencia · tokens"]
-
-        C -->|texto original| E
-        D -->|texto enmienda| E
-
-        E["🧠 ContextualizationAgent\nAnalista Legal Senior — LCEL\nMapea secciones y correspondencias\nNO extrae cambios\nspan: contextualization_agent"]
-
-        E -->|mapa contextual + ambos textos| F
-
-        F["🔎 ExtractionAgent\nAuditor Legal — LCEL structured output\nIdentifica adiciones, eliminaciones\ny modificaciones por sección\nspan: extraction_agent"]
-    end
-
+    A --> C
+    B --> D
+    C -->|texto original| E
+    D -->|texto enmienda| E
+    E -->|mapa contextual| F
     F --> G
 
-    G["✅ ContractChangeOutput — Pydantic v2\nmodel_validate()\nsections_changed · topics_touched · summary_of_the_change"]
-
-    style LANGFUSE fill:#1a1a2e,stroke:#7c3aed,color:#e2e8f0
     style A fill:#0f4c75,stroke:#1b6ca8,color:#fff
     style B fill:#0f4c75,stroke:#1b6ca8,color:#fff
     style C fill:#1b6ca8,stroke:#0f4c75,color:#fff

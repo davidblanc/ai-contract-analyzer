@@ -10,49 +10,40 @@ El equipo de Compliance de **LegalMove** dedica más de 40 horas semanales a com
 
 ## Arquitectura
 
-El pipeline es secuencial: cada etapa alimenta a la siguiente.
+El pipeline es secuencial: cada etapa alimenta a la siguiente. Langfuse instrumenta todo el workflow con trazabilidad completa.
 
-```
-┌─────────────────────┐    ┌─────────────────────┐
-│  Contrato Original  │    │  Enmienda/Adenda     │
-│  (imagen JPEG/PNG)  │    │  (imagen JPEG/PNG)   │
-└─────────┬───────────┘    └──────────┬───────────┘
-          │                           │
-          ▼                           ▼
-┌─────────────────────────────────────────────────┐
-│              parse_contract_image()             │
-│         GPT-4o Vision + codificación base64     │
-│     Extrae texto fiel preservando jerarquía     │
-└─────────────────────┬───────────────────────────┘
-                      │  texto original + texto enmienda
-                      ▼
-┌─────────────────────────────────────────────────┐
-│           ContextualizationAgent                │
-│  Rol: Analista Legal Senior (LCEL chain)        │
-│  → Mapea secciones de ambos documentos          │
-│  → Identifica correspondencias y propósitos     │
-│  → NO extrae cambios (solo construye contexto)  │
-└─────────────────────┬───────────────────────────┘
-                      │  mapa contextual estructurado
-                      ▼
-┌─────────────────────────────────────────────────┐
-│              ExtractionAgent                    │
-│  Rol: Auditor Legal (LCEL + structured output)  │
-│  → Identifica adiciones, eliminaciones,         │
-│    modificaciones por sección                   │
-│  → Produce JSON validado por Pydantic           │
-└─────────────────────┬───────────────────────────┘
-                      │
-                      ▼
-┌─────────────────────────────────────────────────┐
-│           ContractChangeOutput                  │
-│  sections_changed: List[str]                    │
-│  topics_touched:   List[str]                    │
-│  summary_of_the_change: str                     │
-└─────────────────────────────────────────────────┘
-```
+```mermaid
+flowchart TD
+    A[("🖼️ Contrato Original\nJPEG / PNG")] --> C
+    B[("🖼️ Enmienda / Adenda\nJPEG / PNG")] --> D
 
-Cada etapa queda registrada en **Langfuse** con inputs, outputs, latencia y conteo de tokens.
+    subgraph LANGFUSE ["🔍 Langfuse — Observabilidad (traza: contract-analysis)"]
+        C["📄 parse_contract_image()\nGPT-4o Vision · base64\n─────────────────\nSpan: parse_original_contract\nlatencia · tokens"]
+        D["📄 parse_contract_image()\nGPT-4o Vision · base64\n─────────────────\nSpan: parse_amendment_contract\nlatencia · tokens"]
+
+        C -->|texto original| E
+        D -->|texto enmienda| E
+
+        E["🧠 ContextualizationAgent\nRol: Analista Legal Senior\nLangChain LCEL chain\n─────────────────\nMapea secciones · correspondencias\nNO extrae cambios\nSpan: contextualization_agent"]
+
+        E -->|mapa contextual + ambos textos| F
+
+        F["🔎 ExtractionAgent\nRol: Auditor Legal\nLangChain LCEL + structured output\n─────────────────\nIdentifica adiciones · eliminaciones\nmodificaciones por sección\nSpan: extraction_agent"]
+    end
+
+    F --> G
+
+    G["✅ ContractChangeOutput\nPydantic v2 — model_validate()\n─────────────────\nsections_changed: List[str]\ntopics_touched: List[str]\nsummary_of_the_change: str"]
+
+    style LANGFUSE fill:#1a1a2e,stroke:#7c3aed,color:#e2e8f0
+    style A fill:#0f4c75,stroke:#1b6ca8,color:#fff
+    style B fill:#0f4c75,stroke:#1b6ca8,color:#fff
+    style C fill:#1b6ca8,stroke:#0f4c75,color:#fff
+    style D fill:#1b6ca8,stroke:#0f4c75,color:#fff
+    style E fill:#065f46,stroke:#059669,color:#fff
+    style F fill:#7c2d12,stroke:#ea580c,color:#fff
+    style G fill:#1e1b4b,stroke:#6366f1,color:#fff
+```
 
 ---
 

@@ -22,7 +22,7 @@ Multi-agent system that compares a scanned contract with its amendment and produ
      ContractChangeOutput     ← Pydantic-validated JSON
 ```
 
-All steps are traced in Langfuse with input/output/latency per span.
+All steps are traced in Langfuse with input, output, latency, and token counts per span.
 
 ## Setup
 
@@ -79,8 +79,8 @@ Every pipeline run generates a trace in Langfuse with the following hierarchy:
 
 ```
 contract-analysis
-  ├── parse_original_contract   (input: path, output: text preview, latency)
-  ├── parse_amendment_contract  (input: path, output: text preview, latency)
-  ├── contextualization_agent   (input: text lengths, output: context map preview)
-  └── extraction_agent          (input: context length, output: full JSON result)
+  ├── parse_original_contract   (input: path, output: text preview, latency_ms, tokens)
+  ├── parse_amendment_contract  (input: path, output: text preview, latency_ms, tokens)
+  ├── contextualization_agent   (input: text lengths, output: context map preview, latency_ms)
+  └── extraction_agent          (input: context length, output: full JSON result, latency_ms)
 ```

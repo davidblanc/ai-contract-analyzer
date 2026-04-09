@@ -14,26 +14,27 @@ El pipeline es secuencial: cada etapa alimenta a la siguiente. Langfuse instrume
 
 ```mermaid
 flowchart TD
-    A[("🖼️ Contrato Original<br/>JPEG / PNG")] --> C
-    B[("🖼️ Enmienda / Adenda<br/>JPEG / PNG")] --> D
+    A[("🖼️ Contrato Original\nJPEG / PNG")] --> C
+    B[("🖼️ Enmienda / Adenda\nJPEG / PNG")] --> D
 
-    subgraph LANGFUSE ["🔍 Langfuse — Observabilidad  |  traza: contract-analysis"]
-        C["📄 parse_contract_image()<br/>GPT-4o Vision · base64<br/>──────────────────<br/>Span: parse_original_contract<br/>latencia · tokens"]
-        D["📄 parse_contract_image()<br/>GPT-4o Vision · base64<br/>──────────────────<br/>Span: parse_amendment_contract<br/>latencia · tokens"]
+    subgraph LANGFUSE ["  🔍  Langfuse — traza: contract-analysis  "]
+        direction TB
+        C["📄 parse_contract_image()\nGPT-4o Vision + base64\nspan: parse_original_contract\nlatencia · tokens"]
+        D["📄 parse_contract_image()\nGPT-4o Vision + base64\nspan: parse_amendment_contract\nlatencia · tokens"]
 
         C -->|texto original| E
         D -->|texto enmienda| E
 
-        E["🧠 ContextualizationAgent<br/>Rol: Analista Legal Senior<br/>LangChain LCEL chain<br/>──────────────────<br/>Mapea secciones · correspondencias<br/>NO extrae cambios<br/>Span: contextualization_agent"]
+        E["🧠 ContextualizationAgent\nAnalista Legal Senior — LCEL\nMapea secciones y correspondencias\nNO extrae cambios\nspan: contextualization_agent"]
 
-        E -->|"mapa contextual + ambos textos"| F
+        E -->|mapa contextual + ambos textos| F
 
-        F["🔎 ExtractionAgent<br/>Rol: Auditor Legal<br/>LangChain LCEL + structured output<br/>──────────────────<br/>Identifica adiciones · eliminaciones<br/>modificaciones por sección<br/>Span: extraction_agent"]
+        F["🔎 ExtractionAgent\nAuditor Legal — LCEL structured output\nIdentifica adiciones, eliminaciones\ny modificaciones por sección\nspan: extraction_agent"]
     end
 
     F --> G
 
-    G["✅ ContractChangeOutput<br/>Pydantic v2 — model_validate()<br/>──────────────────<br/>sections_changed: List[str]<br/>topics_touched: List[str]<br/>summary_of_the_change: str"]
+    G["✅ ContractChangeOutput — Pydantic v2\nmodel_validate()\nsections_changed · topics_touched · summary_of_the_change"]
 
     style LANGFUSE fill:#1a1a2e,stroke:#7c3aed,color:#e2e8f0
     style A fill:#0f4c75,stroke:#1b6ca8,color:#fff

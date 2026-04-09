@@ -1,91 +1,91 @@
-# Test Cases — Expected Outputs
+# Casos de Prueba — Outputs Esperados
 
-Reference document mapping each image pair to its contract content and expected changes.
-Use this to validate pipeline output correctness during testing and live demo.
+Documento de referencia que mapea cada par de imágenes con el contenido del contrato y los cambios esperados.
+Usar para validar la correctitud del output del pipeline durante las pruebas y la demo en vivo.
 
 ---
 
-## Pair 1 — Contrato de Licencia de Software
+## Par 1 — Contrato de Licencia de Software
 
-**Images:**
+**Imágenes:**
 - Original: `data/test_contracts/documento_1__original.jpg`
-- Amendment: `data/test_contracts/documento_1__enmienda.jpg`
+- Enmienda: `data/test_contracts/documento_1__enmienda.jpg`
 
-**Parties:** TechNova S.A. (Licenciante) → DataBridge Soluciones S.R.L. (Licenciatario)
-**Date:** 1 de marzo de 2024
+**Partes:** TechNova S.A. (Licenciante) → DataBridge Soluciones S.R.L. (Licenciatario)
+**Fecha:** 1 de marzo de 2024
 
-**Expected changes:**
+**Cambios esperados:**
 
-| Field | Original | Amendment |
-|-------|----------|-----------|
+| Campo | Original | Enmienda |
+|-------|----------|----------|
 | Plazo (Cláusula 2) | 12 meses | 24 meses |
 | Pago anual (Cláusula 3) | USD 12.000 | USD 15.000 |
-| Soporte (Cláusula 4) | Email | Email + chat |
+| Soporte (Cláusula 4) | Correo electrónico | Correo + chat |
 | Terminación (Cláusula 5) | 30 días | 60 días |
 | Nueva cláusula 7 | — | Protección de Datos |
 
-**Test command:**
+**Comando de prueba:**
 ```bash
 python -m src.main data/test_contracts/documento_1__original.jpg data/test_contracts/documento_1__enmienda.jpg
 ```
 
 ---
 
-## Pair 2 — Contrato de Servicios de Consultoría
+## Par 2 — Contrato de Servicios de Consultoría
 
-**Images:**
+**Imágenes:**
 - Original: `data/test_contracts/documento_2__original.jpg`
-- Amendment: `data/test_contracts/documento_2__enmienda.jpg`
+- Enmienda: `data/test_contracts/documento_2__enmienda.jpg`
 
-**Parties:** Orion Consulting Group (Consultor) → GreenWave Energía S.A. (Cliente)
-**Date:** 10 de enero de 2024
+**Partes:** Orion Consulting Group (Consultor) → GreenWave Energía S.A. (Cliente)
+**Fecha:** 10 de enero de 2024
 
-**Expected changes:**
+**Cambios esperados:**
 
-| Field | Original | Amendment |
-|-------|----------|-----------|
+| Campo | Original | Enmienda |
+|-------|----------|----------|
 | Alcance (Cláusula 1) | Consultoría energía renovable | + análisis regulatorio |
 | Duración (Cláusula 2) | 6 meses | 9 meses |
 | Honorarios (Cláusula 3) | USD 8.000/mes | USD 9.500/mes |
 | Entregables (Cláusula 4) | Reportes mensuales | Reportes quincenales |
 | Nueva cláusula 7 | — | Propiedad Intelectual |
 
-**Test command:**
+**Comando de prueba:**
 ```bash
 python -m src.main data/test_contracts/documento_2__original.jpg data/test_contracts/documento_2__enmienda.jpg
 ```
 
 ---
 
-## Pair 3 — Contrato de Servicio SaaS
+## Par 3 — Contrato de Servicio SaaS
 
-**Images:**
+**Imágenes:**
 - Original: `data/test_contracts/documento_3__original.jpg`
-- Amendment: `data/test_contracts/documento_3__enmienda.jpg`
+- Enmienda: `data/test_contracts/documento_3__enmienda.jpg`
 
-**Parties:** CloudMetrics Ltd. (Proveedor) → RetailPulse S.A. (Cliente)
-**Date:** 1 de febrero de 2024
+**Partes:** CloudMetrics Ltd. (Proveedor) → RetailPulse S.A. (Cliente)
+**Fecha:** 1 de febrero de 2024
 
-**Expected changes:**
+**Cambios esperados:**
 
-| Field | Original | Amendment |
-|-------|----------|-----------|
+| Campo | Original | Enmienda |
+|-------|----------|----------|
 | Precio (Cláusula 3) | USD 1.200/mes | USD 1.250/mes |
 | Disponibilidad (Cláusula 4) | 99,5% | 99,9% |
-| Soporte (Cláusula 5) | Email | Email + sistema de tickets |
+| Soporte (Cláusula 5) | Correo electrónico | Correo + sistema de tickets |
 
-**Test command:**
+**Comando de prueba:**
 ```bash
 python -m src.main data/test_contracts/documento_3__original.jpg data/test_contracts/documento_3__enmienda.jpg
 ```
 
 ---
 
-## Validation Checklist
+## Lista de Verificación
 
-When running the pipeline, verify that:
-- [ ] `sections_changed` includes the correct section identifiers (e.g. "2. Plazo", "3. Pago")
-- [ ] `topics_touched` covers the right legal categories
-- [ ] `summary_of_the_change` mentions the specific numeric values (amounts, dates, percentages)
-- [ ] No expected change is omitted from the summary
-- [ ] Langfuse dashboard shows `contract-analysis` trace with 4 child spans
+Al ejecutar el pipeline, verificar que:
+- [ ] `sections_changed` incluye los identificadores correctos de sección (ej. "2. Plazo", "3. Pago")
+- [ ] `topics_touched` cubre las categorías legales correctas
+- [ ] `summary_of_the_change` menciona los valores numéricos específicos (montos, fechas, porcentajes)
+- [ ] Ningún cambio esperado está omitido del resumen
+- [ ] El dashboard de Langfuse muestra la traza `contract-analysis` con 4 spans hijo

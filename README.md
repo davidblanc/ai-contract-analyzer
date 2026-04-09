@@ -146,6 +146,24 @@ python -m src.main data/test_contracts/documento_3__original.jpg data/test_contr
 
 ---
 
+## Interfaz Visual (FastAPI + React)
+
+Para una demo interactiva en el browser, levantá el servidor web:
+
+```bash
+pip install fastapi uvicorn python-multipart
+uvicorn app:app --reload
+```
+
+Luego abrí [http://localhost:8000](http://localhost:8000), cargá las dos imágenes y hacé clic en **Analizar cambios**.
+
+El resultado se muestra como:
+- **Secciones modificadas** — tags azules con los nombres de cada cláusula cambiada
+- **Temas legales afectados** — badges violetas con las categorías legales
+- **Resumen del cambio** — párrafo descriptivo con los valores específicos
+
+---
+
 ## Tests
 
 ```bash

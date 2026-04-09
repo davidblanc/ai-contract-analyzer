@@ -98,19 +98,27 @@ PI/
 
 ## Setup
 
-### 1. Instalar dependencias
+### 1. Crear y activar entorno virtual
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 2. Instalar dependencias
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Configurar variables de entorno
+### 3. Configurar variables de entorno
 
 ```bash
 cp .env.example .env
 ```
 
-Completar `.env` con las credenciales reales:
+Completar `.env` con las credenciales reales (el `.venv/` ya está en `.gitignore` y no se commitea):
+
 
 ```
 OPENAI_API_KEY=sk-...           # API key de OpenAI con acceso a GPT-4o

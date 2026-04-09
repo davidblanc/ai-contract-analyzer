@@ -14,26 +14,26 @@ El pipeline es secuencial: cada etapa alimenta a la siguiente. Langfuse instrume
 
 ```mermaid
 flowchart TD
-    A[("🖼️ Contrato Original\nJPEG / PNG")] --> C
-    B[("🖼️ Enmienda / Adenda\nJPEG / PNG")] --> D
+    A[("🖼️ Contrato Original<br/>JPEG / PNG")] --> C
+    B[("🖼️ Enmienda / Adenda<br/>JPEG / PNG")] --> D
 
-    subgraph LANGFUSE ["🔍 Langfuse — Observabilidad (traza: contract-analysis)"]
-        C["📄 parse_contract_image()\nGPT-4o Vision · base64\n─────────────────\nSpan: parse_original_contract\nlatencia · tokens"]
-        D["📄 parse_contract_image()\nGPT-4o Vision · base64\n─────────────────\nSpan: parse_amendment_contract\nlatencia · tokens"]
+    subgraph LANGFUSE ["🔍 Langfuse — Observabilidad  |  traza: contract-analysis"]
+        C["📄 parse_contract_image()<br/>GPT-4o Vision · base64<br/>──────────────────<br/>Span: parse_original_contract<br/>latencia · tokens"]
+        D["📄 parse_contract_image()<br/>GPT-4o Vision · base64<br/>──────────────────<br/>Span: parse_amendment_contract<br/>latencia · tokens"]
 
         C -->|texto original| E
         D -->|texto enmienda| E
 
-        E["🧠 ContextualizationAgent\nRol: Analista Legal Senior\nLangChain LCEL chain\n─────────────────\nMapea secciones · correspondencias\nNO extrae cambios\nSpan: contextualization_agent"]
+        E["🧠 ContextualizationAgent<br/>Rol: Analista Legal Senior<br/>LangChain LCEL chain<br/>──────────────────<br/>Mapea secciones · correspondencias<br/>NO extrae cambios<br/>Span: contextualization_agent"]
 
-        E -->|mapa contextual + ambos textos| F
+        E -->|"mapa contextual + ambos textos"| F
 
-        F["🔎 ExtractionAgent\nRol: Auditor Legal\nLangChain LCEL + structured output\n─────────────────\nIdentifica adiciones · eliminaciones\nmodificaciones por sección\nSpan: extraction_agent"]
+        F["🔎 ExtractionAgent<br/>Rol: Auditor Legal<br/>LangChain LCEL + structured output<br/>──────────────────<br/>Identifica adiciones · eliminaciones<br/>modificaciones por sección<br/>Span: extraction_agent"]
     end
 
     F --> G
 
-    G["✅ ContractChangeOutput\nPydantic v2 — model_validate()\n─────────────────\nsections_changed: List[str]\ntopics_touched: List[str]\nsummary_of_the_change: str"]
+    G["✅ ContractChangeOutput<br/>Pydantic v2 — model_validate()<br/>──────────────────<br/>sections_changed: List[str]<br/>topics_touched: List[str]<br/>summary_of_the_change: str"]
 
     style LANGFUSE fill:#1a1a2e,stroke:#7c3aed,color:#e2e8f0
     style A fill:#0f4c75,stroke:#1b6ca8,color:#fff

@@ -26,6 +26,8 @@ flowchart TD
     B --> D
     C -->|texto original| E
     D -->|texto enmienda| E
+    C -->|texto original| F
+    D -->|texto enmienda| F
     E -->|mapa contextual| F
     F --> G
 

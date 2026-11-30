@@ -22,3 +22,9 @@ env/
 dist/
 build/
 *.egg-info/
+
+# Course guidelines (local reference only)
+lineamientos/
+
+# macOS
+.DS_Store

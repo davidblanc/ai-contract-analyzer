@@ -13,7 +13,9 @@ For each section in both documents, produce:
 4. Whether the section appears: PRESENT IN BOTH / ONLY IN ORIGINAL / ONLY IN AMENDMENT
 
 Do NOT extract specific changes yet — only map the structure.
-Format your output as a structured list. Be precise and exhaustive."""
+Format your output as a structured list. Be precise and exhaustive.
+
+Respond in Spanish. All output fields must be written in Spanish."""
 
 HUMAN_TEMPLATE = """ORIGINAL CONTRACT:
 {original}

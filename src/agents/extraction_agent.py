@@ -21,7 +21,9 @@ Return a structured JSON with:
 - topics_touched: list of legal/commercial categories affected (e.g. "payment terms", "liability", "termination", "governing law")
 - summary_of_the_change: a detailed paragraph describing all changes in plain language
 
-Be exhaustive. Do not omit any change, however minor."""
+Be exhaustive. Do not omit any change, however minor.
+
+Respond in Spanish. All output fields must be written in Spanish."""
 
 HUMAN_TEMPLATE = """CONTEXT MAP:
 {context}

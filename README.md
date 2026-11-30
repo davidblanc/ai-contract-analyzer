@@ -57,7 +57,7 @@ flowchart TD
 ## Estructura del Proyecto
 
 ```
-PI/
+ai-contract-analyzer/
 ├── src/
 │   ├── main.py                          # Entry point CLI, orquesta el pipeline
 │   ├── image_parser.py                  # parse_contract_image() con GPT-4o Vision
